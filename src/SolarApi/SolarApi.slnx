@@ -6,4 +6,5 @@
     <File Path="global.json" />
   </Folder>
   <Project Path="Core/SolarApi.csproj" />
+  <Project Path="Gameplay/SolarApi.Gameplay.csproj" />
 </Solution>

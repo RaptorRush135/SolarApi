@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="../Core/SolarApi.csproj" />
+  <Project Path="SolarApi.Gameplay.csproj" />
+</Solution>

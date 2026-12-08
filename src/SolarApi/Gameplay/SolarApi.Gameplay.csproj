@@ -1,0 +1,13 @@
+﻿<Project Sdk="RaptorRush135.PvZR.Sdk">
+
+  <PropertyGroup>
+    <IsModBuild>true</IsModBuild>
+    <ModMelonType>$(RootNamespace).Core</ModMelonType>
+    <ModColor>255, 255, 225, 0</ModColor>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Core\SolarApi.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -6,23 +6,4 @@
     <ModColor>255, 255, 225, 0</ModColor>
   </PropertyGroup>
 
-  <PropertyGroup>
-    <MinVerTagPrefix>v</MinVerTagPrefix>
-    <MinVerDefaultPreReleaseIdentifiers>dev</MinVerDefaultPreReleaseIdentifiers>
-  </PropertyGroup>
-
-  <Target Name="DisableZipVersionDotReplacementForPreRelease" AfterTargets="MinVer" Condition="'$(MinVerPreRelease)' != ''">
-    <PropertyGroup>
-      <ModZipReplaceVersionDots>false</ModZipReplaceVersionDots>
-    </PropertyGroup>
-  </Target>
-
-  <ItemGroup>
-    <ModEnvironmentReference Include="System.Diagnostics.DiagnosticSource.dll" />
-    <ModEnvironmentReference Include="Microsoft.Extensions.Logging.dll" />
-    <ModEnvironmentReference Include="Microsoft.Extensions.Logging.Abstractions.dll" />
-    <ModEnvironmentReference Include="Microsoft.Extensions.DependencyInjection.dll" />
-    <ModEnvironmentReference Include="Microsoft.Extensions.DependencyInjection.Abstractions.dll" />
-  </ItemGroup>
-
 </Project>
