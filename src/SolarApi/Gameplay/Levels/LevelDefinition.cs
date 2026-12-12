@@ -4,18 +4,26 @@ using Il2CppReloaded.Data;
 using Il2CppReloaded.Gameplay;
 using Il2CppReloaded.Services;
 
+using SolarApi.Gameplay.Levels.Zombies;
+
 using UnityEngine;
 
 public sealed class LevelDefinition
 {
-    public LevelDefinition(IDataService dataService, LawnDefinition lawn, EconomyDefinition economy)
+    public LevelDefinition(
+        IDataService dataService,
+        LawnDefinition lawn,
+        EconomyDefinition economy,
+        WaveSetDefinition waveSet)
     {
         ArgumentNullException.ThrowIfNull(dataService);
         ArgumentNullException.ThrowIfNull(lawn);
         ArgumentNullException.ThrowIfNull(economy);
+        ArgumentNullException.ThrowIfNull(waveSet);
 
         this.Lawn = lawn;
         this.Economy = economy;
+        this.WaveSet = waveSet;
 
         var nativeEntry = Object.Instantiate(dataService.AdventureLevelsData[0]);
         nativeEntry.m_gameArea = lawn.GameArea;
@@ -33,6 +41,8 @@ public sealed class LevelDefinition
     public LawnDefinition Lawn { get; }
 
     public EconomyDefinition Economy { get; }
+
+    public WaveSetDefinition WaveSet { get; }
 
     public LevelEntryData NativeEntryData { get; }
 }
