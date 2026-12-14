@@ -22,21 +22,15 @@ internal sealed class SolarApiMod(
         var lawn = new LawnDefinition(LawnType.Pool, TimeOfDay.Day);
         var waveSet = new WaveSetDefinition(
             new WaveDefinition(
-                new WalkInSpawn(
-                    new GargantuarZombie()
-                    {
-                        Redeye = true,
-                    }),
-                new WalkInSpawn(new BalloonZombie(), () => 1),
+                new WalkInSpawn(new PlainZombie()
+                {
+                    Shield = PlainShieldType.Door,
+                    Helmet = PlainHelmetType.TrafficCone,
+                }),
                 new WalkInSpawn(new PlainZombie()
                 {
                     Shield = PlainShieldType.TrashCan,
-                })),
-            new WaveDefinition(
-                new WalkInSpawn(new SpecialZombie()
-                {
-                    Type = SpecialZombieType.Dancer,
-                    BodyHealth = 5000,
+                    Helmet = PlainHelmetType.Pail,
                 })));
 
         var level = new LevelDefinition(dataService, lawn, economy, waveSet);
