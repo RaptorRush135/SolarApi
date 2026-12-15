@@ -16,7 +16,9 @@ public sealed record AppDataModels(
     RunHistoryModel RunHistoryModel,
     AchievementsModel AchievementsModel)
 {
-    public IReadOnlyList<ModelBase> Items { get; }
-        = [UsersModel, AlmanacModel, LevelDataModel, PlatformDataModel,
-            DialogDataModel, FeDataModel, RunHistoryModel, AchievementsModel,];
+    public IReadOnlyList<ModelBase> Items { get; } =
+    [
+        UsersModel, AlmanacModel, LevelDataModel, PlatformDataModel,
+        DialogDataModel, FeDataModel, RunHistoryModel, AchievementsModel,
+    ];
 }

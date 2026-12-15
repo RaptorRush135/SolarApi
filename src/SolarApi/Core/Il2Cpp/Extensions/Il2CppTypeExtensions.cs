@@ -26,8 +26,8 @@ internal static class Il2CppTypeExtensions
         {
             string name = assembly.GetName().Name;
             return name == "Assembly-CSharp"
-                ? name :
-                $"Il2Cpp{name}";
+                ? name
+                : $"Il2Cpp{name}";
         }
     }
 }
