@@ -3,6 +3,8 @@
 using Il2CppReloaded.Characters;
 using Il2CppReloaded.Gameplay;
 
+using Il2CppSpine.Unity;
+
 using SolarApi.Gameplay.Zombies.Equipment;
 using SolarApi.Gameplay.Zombies.Health;
 
@@ -27,7 +29,7 @@ public sealed record PlainZombie : IZombieType
     {
         if (this.HasMultipleVariants)
         {
-            return ZombieType.Normal;
+            return GetBaseZombie();
         }
 
         if (this.Helmet?.Type == PlainHelmetType.TrafficCone)
@@ -50,18 +52,18 @@ public sealed record PlainZombie : IZombieType
             return ZombieType.TrashCan;
         }
 
-        if (this.HoldsFlag)
-        {
-            return ZombieType.Flag;
-        }
+        return GetBaseZombie();
 
-        return ZombieType.Normal;
+        ZombieType GetBaseZombie()
+        {
+            return this.HoldsFlag
+                ? ZombieType.Flag
+                : ZombieType.Normal;
+        }
     }
 
     public void Initialize(Zombie zombie)
     {
-        var skinController = zombie.mController.m_skinController;
-
         if (this.HasMultipleVariants)
         {
             switch (this.Helmet?.Type)
@@ -84,10 +86,15 @@ public sealed record PlainZombie : IZombieType
                     break;
             }
 
-            // TODO: this.HoldsFlag
+            var skinController = zombie.mController.m_skinController;
+            bool isFlag = this.HoldsFlag;
 
-            AddMultiVariantSkin(skinController);
-            EnableMultiVariantSkin(zombie, skinController);
+            skinController.add_OnReady((Action)(
+                () =>
+                {
+                    AddMultiVariantSkin(skinController, isFlag);
+                    EnableMultiVariantSkin(skinController, isFlag, zombie);
+                }));
         }
 
         ZombieHealth.ApplyOverride(zombie, this.BodyHealth, ZombieHealthType.Body);
@@ -111,22 +118,52 @@ public sealed record PlainZombie : IZombieType
         }
     }
 
-    private static void AddMultiVariantSkin(CharacterSkinController skinController)
+    private static void AddMultiVariantSkin(
+        CharacterSkinController skinController,
+        bool isFlag)
     {
+        string multiVariantSkinName = SkinNames.GetMultiVariantSkin(isFlag);
+
         var skinSetLookup = skinController.m_skinSetLookup;
 
-        if (skinSetLookup.ContainsKey(SkinNames.MultiVariant))
+        if (skinSetLookup.ContainsKey(multiVariantSkinName))
         {
             return;
         }
 
         var multiVariantSkin = CreateMultiVariantSkin();
 
-        skinSetLookup.Add(SkinNames.MultiVariant, multiVariantSkin);
+        skinSetLookup.Add(multiVariantSkinName, multiVariantSkin);
+
+        if (isFlag)
+        {
+            skinController.m_skeleton.add_UpdateComplete((UpdateBonesDelegate)((skelAnim) =>
+            {
+                var skeleton = skelAnim.Skeleton;
+                ReadOnlySpan<string> hiddenInnerArmSlots =
+                [
+                    "anim_innerarm1",
+                    "anim_innerarm2",
+                    "anim_innerarm3",
+                    "Zombie_innerarm_screendoor",
+                    "Zombie_innerarm_screendoor_hand",
+                    "Zombie_innerarm_trashcan_hand",
+                ];
+
+                foreach (var slot in hiddenInnerArmSlots)
+                {
+                    skeleton.SetAttachment(slot, null);
+                }
+            }));
+        }
 
         SkinSetData CreateMultiVariantSkin()
         {
-            var multiVariantSkin = skinSetLookup[SkinNames.Normal];
+            string baseSkin = isFlag
+                ? SkinNames.Flag
+                : SkinNames.Normal;
+
+            var multiVariantSkin = skinSetLookup[baseSkin];
 
             var coneAnim = GetSkinEntry(SkinTracks.Cone);
             var bucketAnim = GetSkinEntry(SkinTracks.Pail);
@@ -149,9 +186,13 @@ public sealed record PlainZombie : IZombieType
         }
     }
 
-    private static void EnableMultiVariantSkin(Zombie zombie, CharacterSkinController skinController)
+    private static void EnableMultiVariantSkin(
+        CharacterSkinController skinController,
+        bool isFlag,
+        Zombie zombie)
     {
-        skinController.SetSkin(SkinNames.MultiVariant);
+        string multiVariantSkinName = SkinNames.GetMultiVariantSkin(isFlag);
+        skinController.SetSkin(multiVariantSkinName);
 
         SetEquipmentVisibility(
             zombie.mHelmType,
@@ -182,7 +223,19 @@ public sealed record PlainZombie : IZombieType
     public static class SkinNames
     {
         public const string Normal = "Normal";
+        public const string Flag = "Flag";
         public const string MultiVariant = "MultiVariant";
+        public const string FlagMultiVariant = Flag + MultiVariant;
+
+        public static string GetMultiVariantSkin(bool isFlag)
+        {
+            return isFlag ? FlagMultiVariant : MultiVariant;
+        }
+
+        public static bool IsMultiVariantSkin(string name)
+        {
+            return name is MultiVariant or FlagMultiVariant;
+        }
     }
 
     public static class TrackNames

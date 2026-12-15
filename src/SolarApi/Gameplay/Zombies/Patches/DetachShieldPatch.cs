@@ -10,22 +10,45 @@ using Il2CppReloaded.Gameplay;
 internal static class DetachShieldPatch
 {
     [HarmonyPrefix]
-    private static void Prefix(Zombie __instance, out bool __state)
+    private static void Prefix(Zombie __instance, out DetachShieldState? __state)
     {
-        __state =
-            __instance.mZombieType == ZombieType.Normal
-            && __instance.mShieldType == ShieldType.Garbage
-            && __instance.mController?.m_skinController.m_currentSkin == PlainZombie.SkinNames.MultiVariant;
+        __state = null;
+        if (__instance.mZombieType is not (ZombieType.Normal or ZombieType.Flag))
+        {
+            return;
+        }
+
+        string? skin = __instance.mController?.m_skinController.m_currentSkin;
+        if (skin == null
+            || !PlainZombie.SkinNames.IsMultiVariantSkin(skin))
+        {
+            return;
+        }
+
+        __state = new DetachShieldState(skin, __instance.mZombieType, __instance.mShieldType);
     }
 
     [HarmonyPostfix]
-    private static void Postfix(Zombie __instance, bool __state)
+    private static void Postfix(Zombie __instance, DetachShieldState? __state)
     {
-        if (__state)
+        if (__state is not { } state)
         {
-            __instance.mController.SetSkin(PlainZombie.SkinNames.MultiVariant);
+            return;
+        }
+
+        if (state.ShieldType == ShieldType.Garbage)
+        {
+            __instance.mController.SetSkin(state.Skin);
             __instance.mController.m_skinController.SetPrefixHidden(PlainZombie.SkinTracks.GarbageCan.TrackName, true);
-            // TODO: Restore flag type?
+            if (state.ZombieType == ZombieType.Flag)
+            {
+                __instance.mZombieType = ZombieType.Flag;
+            }
         }
     }
+
+    private readonly record struct DetachShieldState(
+        string Skin,
+        ZombieType ZombieType,
+        ShieldType ShieldType);
 }
