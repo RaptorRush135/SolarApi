@@ -26,14 +26,19 @@ internal sealed class SolarApiMod(
                 {
                     Shield = PlainShieldType.Door,
                     Helmet = PlainHelmetType.TrafficCone,
-                    HoldsFlag = true,
                 }),
                 new WalkInSpawn(new PlainZombie()
                 {
                     Shield = PlainShieldType.TrashCan,
                     Helmet = PlainHelmetType.Pail,
                     HoldsFlag = true,
-                })));
+                }),
+                new WalkInSpawn(new BalloonZombie()),
+                new WalkInSpawn(new ShieldZombie()
+                {
+                    Shield = ZombieShieldType.Ladder,
+                }),
+                new WalkInSpawn(new GargantuarZombie())));
 
         var level = new LevelDefinition(dataService, lawn, economy, waveSet);
 
