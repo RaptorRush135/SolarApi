@@ -4,11 +4,9 @@ using Il2CppReloaded.Gameplay;
 
 using SolarApi.Gameplay.Zombies.Health;
 
-public sealed record SpecialZombie : IZombieType
+public sealed record SpecialZombie(SpecialZombieType Type) : IZombieType
 {
     public int? BodyHealth { get; init; }
-
-    public required SpecialZombieType Type { get; init; }
 
     public ZombieType GetNativeType() => (ZombieType)this.Type;
 
