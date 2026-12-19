@@ -19,26 +19,41 @@ internal sealed class SolarApiMod(
             MaxSun = 700,
             SkySun = SkySunMode.Always,
         };
+
         var lawn = new LawnDefinition(LawnType.Pool, TimeOfDay.Day);
+
         var waveSet = new WaveSetDefinition(
             new WaveDefinition(
+                new WalkInSpawn(new PlainZombie()),
                 new WalkInSpawn(new PlainZombie()
                 {
-                    Shield = PlainShieldType.Door,
                     Helmet = PlainHelmetType.TrafficCone,
+                    Shield = PlainShieldType.TrashCan,
                 }),
                 new WalkInSpawn(new PlainZombie()
                 {
-                    Shield = PlainShieldType.TrashCan,
-                    Helmet = PlainHelmetType.Pail,
-                    HoldsFlag = true,
-                }),
+                    Helmet = PlainHelmetType.TrafficCone,
+                })),
+            new WaveDefinition(
                 new WalkInSpawn(new BalloonZombie()),
+                new WalkInSpawn(new SpecialZombie(SpecialZombieType.Pogo)),
+                new WalkInSpawn(new SpecialZombie(SpecialZombieType.Pogo)),
                 new WalkInSpawn(new ShieldZombie()
                 {
                     Shield = ZombieShieldType.Ladder,
+                })),
+            new WaveDefinition(
+                new WalkInSpawn(new PlainZombie()
+                {
+                    HoldsFlag = true,
+                    Helmet = PlainHelmetType.Pail,
+                    Shield = PlainShieldType.Door,
                 }),
-                new WalkInSpawn(new GargantuarZombie())));
+                new WalkInSpawn(new SpecialZombie(SpecialZombieType.Dancer)),
+                new WalkInSpawn(new GargantuarZombie()))
+            {
+                IsFlag = true,
+            });
 
         var level = new LevelDefinition(dataService, lawn, economy, waveSet);
 
