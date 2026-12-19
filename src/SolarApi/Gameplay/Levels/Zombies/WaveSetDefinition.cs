@@ -12,6 +12,16 @@ public sealed record WaveSetDefinition(
             .Select(s => s.GetNativeType()),
     ];
 
+    public IReadOnlyList<int> FlagWaveNumbers { get; } =
+    [
+        ..Waves
+            .Select((wave, index) => (wave, index))
+            .Where(x => x.wave.IsFlag)
+            .Select(x => x.index + 1),
+    ];
+
+    public bool HasFlags => this.FlagWaveNumbers.Count > 0;
+
     public bool HasZombieInLevel(ZombieType type) =>
         this.zombieTypes.Contains(type);
 }

@@ -3,5 +3,5 @@
 public sealed record WaveDefinition(
     params IReadOnlyList<IZombieSpawn> Spawns)
 {
-    // public bool IsFlag { get; init; }
+    public bool IsFlag { get; init; }
 }

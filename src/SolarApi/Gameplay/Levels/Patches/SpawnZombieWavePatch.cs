@@ -4,6 +4,7 @@
 
 using HarmonyLib;
 
+using Il2CppReloaded;
 using Il2CppReloaded.Gameplay;
 
 using SolarApi.Gameplay.Levels.Zombies;
@@ -17,6 +18,11 @@ internal static class SpawnZombieWavePatch
         if (CustomLevel.Current is { } level)
         {
             SpawnCustomWave(new(__instance), level);
+
+            if (__instance.IsFlagWave(__instance.mCurrentWave))
+            {
+                __instance.mFlagRaiseCounter = Constants.Gameplay.FLAG_RAISE_TIME;
+            }
 
             __instance.mCurrentWave++;
             __instance.mTotalSpawnedWaves++;
